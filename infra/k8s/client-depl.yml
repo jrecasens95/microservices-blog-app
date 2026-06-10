@@ -15,6 +15,13 @@ spec:
       containers:
       - name: client
         image: rehanpunjwani/client:latest
+        env:
+        - name: POSTS_SERVICE_URL
+          value: http://posts-clusterip-srv:4000
+        - name: COMMENTS_SERVICE_URL
+          value: http://comments-srv:4001
+        - name: QUERY_SERVICE_URL
+          value: http://query-srv:4002
 ---
 apiVersion: v1
 kind: Service
