@@ -54,6 +54,41 @@ Abre:
 http://localhost
 ```
 
+Si `make up` indica que no hay un contexto Kubernetes activo, inicia o
+selecciona tu cluster local antes de volver a ejecutarlo:
+
+```bash
+kubectl config current-context
+kubectl config get-contexts
+kubectl config use-context docker-desktop   # Docker Desktop
+minikube start                              # Minikube
+kind create cluster                         # Kind
+```
+
+Cuando `kubectl` no tiene contexto activo, Skaffold no puede desplegar y puede
+terminar intentando conectar con `http://localhost:8080`.
+
+Nota: `docker context ls` y `kubectl config get-contexts` muestran cosas
+distintas. El contexto Kubernetes `docker-desktop` solo aparece despues de
+activar Kubernetes en Docker Desktop.
+
+## Ejecutar demo local sin Kubernetes
+
+Si no tienes Skaffold o Kubernetes listo, puedes levantar la misma app con
+Docker Compose:
+
+Ejecuta:
+
+```bash
+make demo-up
+```
+
+Abre:
+
+```text
+http://localhost:8080
+```
+
 Comandos utiles:
 
 ```bash
@@ -65,6 +100,8 @@ make down          # borrar recursos Kubernetes
 make status        # ver pods/services/ingress
 make logs          # seguir logs
 make client-dev    # levantar solo el frontend con Vite
+make demo-up       # demo local con Docker Compose
+make demo-down     # parar demo local
 ```
 
 ## Notas

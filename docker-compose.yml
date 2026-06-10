@@ -1,0 +1,71 @@
+services:
+  client:
+    build:
+      context: ./client
+    command: npm run dev -- --host 0.0.0.0 --port 3000
+    volumes:
+      - ./client/src:/app/src
+      - ./client/index.html:/app/index.html
+      - ./client/vite.config.js:/app/vite.config.js
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+
+  posts:
+    build:
+      context: ./posts
+    command: npm start
+    volumes:
+      - ./posts/index.js:/app/index.js
+    environment:
+      - EVENT_BUS_URL=http://event-bus:4005/events
+
+  comments:
+    build:
+      context: ./comments
+    command: npm start
+    volumes:
+      - ./comments/index.js:/app/index.js
+    environment:
+      - EVENT_BUS_URL=http://event-bus:4005/events
+
+  query:
+    build:
+      context: ./query
+    command: npm start
+    volumes:
+      - ./query/index.js:/app/index.js
+    environment:
+      - EVENT_BUS_URL=http://event-bus:4005/events
+
+  moderation:
+    build:
+      context: ./moderation
+    command: npm start
+    volumes:
+      - ./moderation/index.js:/app/index.js
+    environment:
+      - EVENT_BUS_URL=http://event-bus:4005/events
+
+  event-bus:
+    build:
+      context: ./event-bus
+    command: npm start
+    volumes:
+      - ./event-bus/index.js:/app/index.js
+    environment:
+      - POSTS_EVENTS_URL=http://posts:4000/events
+      - COMMENTS_EVENTS_URL=http://comments:4001/events
+      - QUERY_EVENTS_URL=http://query:4002/events
+      - MODERATION_EVENTS_URL=http://moderation:4003/events
+
+  gateway:
+    image: nginx:1.27-alpine
+    depends_on:
+      - client
+      - posts
+      - comments
+      - query
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
